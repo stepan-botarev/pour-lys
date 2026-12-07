@@ -79,7 +79,7 @@ a { color: var(--resin); }
 .sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .sparkles i { position: absolute; bottom: -30px; font-style: normal; color: #e4e8ff; opacity: 0; text-shadow: 0 0 6px rgba(160,170,255,.9), 0 0 14px rgba(110,100,240,.6); will-change: transform, opacity; animation: drift linear infinite; }
 
-.wrap { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 26px 18px 70px; }
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 26px 18px 70px; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; padding: 18px 0 0; margin-bottom: 48px; display: flex; flex-direction: column; align-items: center; gap: 56px; }
@@ -403,3 +403,9 @@ html.seen .hero h1 { animation: none; }
 .veil::after { content: ""; position: absolute; left: 0; right: 0; top: 299px; bottom: 0; background: #0f1420; }
 /* it holds still for the first 2.4 s (already ready on its own layer), then slips away */
 @keyframes veilSlip { 0%, 30% { transform: translateY(0); animation-timing-function: cubic-bezier(.5,.05,.3,1); } 100% { transform: translateY(180vh); } }
+
+/* wide screens: every section chip, Archive included, stays on one line */
+@media (min-width: 1100px) {
+  .filter-row .chips { flex-wrap: nowrap; flex: 0 0 100%; gap: 6px; }
+  .filter-row .chip { white-space: nowrap; padding: 5px 14px; }
+}
