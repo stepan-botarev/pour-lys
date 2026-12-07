@@ -330,6 +330,8 @@ html.locked .wrap, html.locked .sparkles, html.locked dialog { display: none !im
 .tool.fav .heart-ico svg { width: 22px; height: 22px; }
 .tool.fav.on svg path { fill: currentColor; }
 .chip .heart-ico { margin-right: 2px; }
+.chip .ico { display: inline-block; line-height: 0; vertical-align: -.22em; margin-right: 2px; }
+.chip .ico svg { width: 1.25em; height: 1.25em; }
 
 /* header icons: one size, optically balanced */
 .icon-btn svg { width: 22px; height: 22px; }

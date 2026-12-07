@@ -7,6 +7,7 @@
   const CATEGORIES = CFG.categories.map((c) => c.id);
   const PLURAL = Object.fromEntries(CFG.categories.map((c) => [c.id, c.plural || c.id])); // the filter chips speak in plural
   const FAVORITES = "Favorites";
+  const ARCHIVE = "Archive"; // set aside: hidden everywhere except its own chip
   const STATUSES = ["Not yet sent", "Awaiting response", "Rejected", "No response", "Invited", "Offer"];
   const SHORT = { "Awaiting response": "Awaiting" };
   const STATUS_COLOR = {
@@ -27,6 +28,8 @@
     letter: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     pencil: '<path d="M20 3.5C13 4 7.500 8.500 6.500 16.500c7.500-1 12.500-5.500 13.500-13z"/><path d="M3.500 20.500L15 9"/><path d="M9.500 13.500l3.200.600M12.500 10.500l3 .400"/>',
     close: '<path d="M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5.500M14 11v5.500"/>',
+    archive: '<rect x="3.500" y="4.500" width="17" height="4.500" rx="1"/><path d="M5 9v10.500h14V9M9.500 13h5"/>',
+    unarchive: '<rect x="3.500" y="4.500" width="17" height="4.500" rx="1"/><path d="M5 9v10.500h14V9M12 17v-5M9.500 14.500L12 12l2.500 2.500"/>',
   };
   const icon = (name) => h("span", { class: "ico", html: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>` });
   const heartIcon = () => h("span", { class: "heart-ico", html: '<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20C5 15.500 3 12.500 3 9.300 3 6.600 5 4.800 7.600 4.800c1.800 0 3.400 1 4.400 2.600 1-1.600 2.600-2.600 4.400-2.600C19 4.800 21 6.600 21 9.300c0 3.200-2 6.200-9 10.700z"/></svg>' });
@@ -202,8 +205,9 @@
   /* ---------- LIST ---------- */
   function filtered() {
     let jobs = db.jobs.slice();
+    jobs = jobs.filter((j) => !!j.archived === (ui.section === ARCHIVE));
     if (ui.section === FAVORITES) jobs = jobs.filter((j) => j.favorite);
-    else if (ui.section !== "All") jobs = jobs.filter((j) => j.category === ui.section);
+    else if (ui.section !== "All" && ui.section !== ARCHIVE) jobs = jobs.filter((j) => j.category === ui.section);
     const q = ui.q.trim().toLowerCase();
     if (q) jobs = jobs.filter((j) => [j.title, j.org, j.location, j.funding, j.notes].join(" ").toLowerCase().includes(q));
     const created = (j) => Date.parse(j.createdAt) || 0;
@@ -220,8 +224,8 @@
     const chips = h("div", { class: "chips" });
     const chipEls = [];
     const paintChips = () => chipEls.forEach(([name, el]) => el.setAttribute("aria-pressed", String(ui.section === name)));
-    ["All", ...CATEGORIES, FAVORITES].forEach((name) => {
-      const el = h("button", { class: "chip", "aria-pressed": "false", onclick: () => { ui.section = name; paintChips(); renderCards(); } }, name === FAVORITES ? [heartIcon(), " Favorites"] : (PLURAL[name] || name));
+    ["All", ...CATEGORIES, FAVORITES, ARCHIVE].forEach((name) => {
+      const el = h("button", { class: "chip", "aria-pressed": "false", onclick: () => { ui.section = name; paintChips(); renderCards(); } }, name === FAVORITES ? [heartIcon(), " Favorites"] : name === ARCHIVE ? [icon("archive"), " Archive"] : (PLURAL[name] || name));
       chipEls.push([name, el]); chips.append(el);
     });
     paintChips();
@@ -248,7 +252,7 @@
     cardsEl.innerHTML = "";
     const jobs = filtered();
     if (!jobs.length) {
-      cardsEl.append(h("div", { class: "empty-note" }, db.jobs.length ? "Nothing matches." : "Nothing on the desk yet.",
+      cardsEl.append(h("div", { class: "empty-note" }, ui.section === ARCHIVE && !ui.q ? "The archive is empty." : db.jobs.length ? "Nothing matches." : "Nothing on the desk yet.",
         h("small", {}, ...(db.jobs.length ? ["Try another section or clear the search."] : [ "Press ", h("span", { class: "inl-ico", html: '<svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3.6 3.8-3.6 14.2 0 18M12 3c3.6 3.8 3.6 14.2 0 18"/></svg>' }), " to find listings in Berlin, ", h("span", { class: "inl-ico", html: '<svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>' }), " to add what you found." ]))));
       return;
     }
@@ -282,6 +286,7 @@
         h("button", { class: "tool status", "data-pop": "1", title: "Change status", onclick: (e) => popover(e.currentTarget, STATUSES, job.status, (s) => { setStatus(job, s); renderCards(); }) }, SHORT[job.status] || job.status),
         h("button", { class: "tool", "data-pop": "1", title: "Change category", onclick: (e) => popover(e.currentTarget, CATEGORIES, job.category, (c) => { job.category = c; save(); renderCards(); }) }, job.category),
         h("button", { class: "tool", title: "Edit", "aria-label": "Edit", onclick: () => addDialog(job.id) }, icon("pencil")),
+        h("button", { class: "tool", title: job.archived ? "Return from archive" : "Move to archive", "aria-label": job.archived ? "Return from archive" : "Move to archive", onclick: () => { job.archived = !job.archived; save(); renderCards(); toast(job.archived ? "Moved to Archive" : "Back on the list"); } }, icon(job.archived ? "unarchive" : "archive")),
         h("button", { class: "tool del", title: "Delete", onclick: () => { if (confirm(`Remove “${job.title}”?`)) { db.jobs = db.jobs.filter((j) => j.id !== job.id); save(); renderCards(); } }, "aria-label": "Remove" }, icon("close"))));
     return el;
   }
@@ -539,7 +544,8 @@
   }
 
   /* ---------- STATS ---------- */
-  function statsJobs() { return ui.statsSection === "All" ? db.jobs : db.jobs.filter((j) => j.category === ui.statsSection); }
+  // archived entries that were never sent are just set aside; ones already in play still count
+  function statsJobs() { return db.jobs.filter((j) => !(j.archived && j.status === "Not yet sent") && (ui.statsSection === "All" || j.category === ui.statsSection)); }
   function renderStats() {
     view.innerHTML = "";
     const jobs = statsJobs();
@@ -565,7 +571,7 @@
     }, false, STATUS_COLOR[status]);
   }
   function jumpTo(id) {
-    closeModal(); ui.section = "All"; ui.q = ""; setTab("list");
+    closeModal(); ui.section = byId(id)?.archived ? ARCHIVE : "All"; ui.q = ""; setTab("list");
     setTimeout(() => { const el = $("#job-" + id); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2600); } }, 80);
   }
 
