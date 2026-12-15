@@ -108,9 +108,11 @@
       if (k === "class") el.className = v;
       else if (k === "html") el.innerHTML = v;
       else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "title") el.setAttribute("data-title", v); // no browser tooltip; the text is only a hook and an accessible name
       else el.setAttribute(k, v === true ? "" : v);
     }
     kids.flat().forEach((c) => c != null && el.append(c.nodeType ? c : document.createTextNode(c)));
+    if (el.dataset.title && !el.hasAttribute("aria-label") && !el.textContent.trim()) el.setAttribute("aria-label", el.dataset.title);
     return el;
   }
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
