@@ -654,7 +654,11 @@
     const WINDOW = 10 * 60 * 1000;
     const sky = h("div", { class: "comets", "aria-hidden": "true" }); // behind the page, like the stars
     document.body.append(sky);
+    // A hidden tab freezes animations but not timers, so comets used to pile up there and all fly at once on return:
+    // none is made while the page is hidden, never two at a time, and leftovers are cleared when you leave.
+    document.addEventListener("visibilitychange", () => { if (document.hidden) sky.replaceChildren(); });
     function comet() {
+      if (document.hidden || sky.children.length) return;
       const c = h("div", { class: "comet" }, h("b"));
       const fromLeft = Math.random() < 0.5, vw = innerWidth, vh = innerHeight;
       const dist = Math.hypot(vw, vh) * (0.7 + Math.random() * 0.3);
