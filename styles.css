@@ -409,3 +409,6 @@ html.seen .hero h1 { animation: none; }
   .filter-row .chips { flex-wrap: nowrap; flex: 0 0 100%; gap: 6px; }
   .filter-row .chip { white-space: nowrap; padding: 5px 14px; }
 }
+
+/* six header buttons still fit on one row on a phone */
+@media (max-width: 680px) { .actions { gap: 8px; } }
