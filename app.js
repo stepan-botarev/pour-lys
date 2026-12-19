@@ -646,7 +646,7 @@
       const s = h("i", {}, "✦");
       s.style.left = ((i + Math.random()) / N) * 100 + "%"; // spread evenly, so the sides get stars too
       s.style.fontSize = 8 + Math.random() * 12 + "px";
-      s.style.animationDuration = 24 + Math.random() * 26 + "s"; s.style.animationDelay = -Math.random() * 50 + "s";
+      s.style.animationDuration = 34 + Math.random() * 36 + "s"; s.style.animationDelay = -Math.random() * 70 + "s";
       box.append(s);
     }
 
