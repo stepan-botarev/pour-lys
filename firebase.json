@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json", ".firebaserc", ".git/**", ".gitignore", ".DS_Store", "Icon*",
+      "README.md", "INSTALL.md", "deploy.sh", "set-password.sh", "og-card.html", "node_modules/**"
+    ],
+    "cleanUrls": false
+  }
+}
